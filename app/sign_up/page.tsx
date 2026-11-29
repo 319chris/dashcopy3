@@ -9,7 +9,7 @@ import Link from "next/link";
 export default function SignUpPage(){
 	const[ email, setEmail ] = useState("");
 	const[ password, setPassword ] = useState("");
-	const[ submitting, setSubmitting ] = useState<boolean>(false); 
+	const[ submitting, setSubmitting ] = useState<boolean>(false);
 	const[ errorMessage, setErrorMessage ] = useState<string | null>(null);
 	const[ noticeMessage, setNoticeMessage] = useState<string | null>(null);
 
@@ -42,41 +42,65 @@ export default function SignUpPage(){
 		}
 	}
 	return (
-		<main style={{ padding: 24, maxWidth: 420 }}>
-		  <h1>Create account</h1>
+		<main className="flex flex-1 items-center justify-center px-4 py-12">
+			<div className="w-full max-w-sm rounded-lg border border-neutral-200 p-8 dark:border-neutral-800">
+				<h1 className="text-xl font-medium tracking-tight">Create account</h1>
+				<p className="mt-1 text-sm text-neutral-500">Start with your email and a password.</p>
 
-		  <form onSubmit={handleSubmit} style={{ display: "grid", gap: 12 }}>
-		    <label>
-		      Email
-		      <input
-		        type="email"
-		        value={email}
-		        onChange={(event) => setEmail(event.target.value)}
-		        disabled={submitting}
-		        required
-		      />
-		    </label>
+				<form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
+					<label className="flex flex-col gap-1.5 text-xs uppercase tracking-wider text-neutral-500">
+						Email
+						<input
+							className="border-0 border-b border-neutral-300 bg-transparent py-2 text-sm normal-case tracking-normal text-foreground outline-none transition-colors focus:border-foreground disabled:opacity-50 dark:border-neutral-700"
+							type="email"
+							autoComplete="email"
+							value={email}
+							onChange={(event) => setEmail(event.target.value)}
+							disabled={submitting}
+							required
+						/>
+					</label>
 
-		    <label>
-		      Password
-		      <input
-		        type="password"
-		        value={password}
-		        onChange={(event) => setPassword(event.target.value)}
-		        disabled={submitting}
-		        required
-		      />
-		    </label>
+					<label className="flex flex-col gap-1.5 text-xs uppercase tracking-wider text-neutral-500">
+						Password
+						<input
+							className="border-0 border-b border-neutral-300 bg-transparent py-2 text-sm normal-case tracking-normal text-foreground outline-none transition-colors focus:border-foreground disabled:opacity-50 dark:border-neutral-700"
+							type="password"
+							autoComplete="new-password"
+							value={password}
+							onChange={(event) => setPassword(event.target.value)}
+							disabled={submitting}
+							required
+						/>
+					</label>
 
-		    {errorMessage ? <p style={{ color: "crimson" }} role="alert">{errorMessage}</p> : null}
-		    {noticeMessage ? <p style={{ color: "seagreen" }}>{noticeMessage}</p> : null}
+					{errorMessage ? (
+						<p className="border-l-2 border-red-500 pl-3 text-sm text-red-600" role="alert">
+							{errorMessage}
+						</p>
+					) : null}
+					{noticeMessage ? (
+						<p className="border-l-2 border-emerald-500 pl-3 text-sm text-emerald-600" role="status">
+							{noticeMessage}
+						</p>
+					) : null}
 
-		    <button type="submit" disabled={submitting}>
-		      {submitting ? "Creating account..." : "Create account"}
-		    </button>
-		  </form>
+					<button
+						type="submit"
+						disabled={submitting}
+						className="mt-2 rounded-md border border-foreground py-2.5 text-sm font-medium transition-colors hover:bg-foreground hover:text-background disabled:cursor-not-allowed disabled:opacity-50"
+					>
+						{submitting ? "Creating account..." : "Create account"}
+					</button>
+				</form>
 
-		  <p>Already have an account? <Link href="/sign_in">Sign in</Link></p>
+				<p className="mt-6 text-center text-sm text-neutral-500">
+					Already have an account?{" "}
+					<Link href="/sign_in" className="text-foreground underline underline-offset-4 hover:no-underline">
+						Sign in
+					</Link>
+				</p>
+			</div>
 		</main>
-		);
+	);
 }
