@@ -3,6 +3,7 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --grid-line: rgb(0 0 0 / 0.05);
 }
 
 @theme inline {
@@ -16,7 +17,16 @@
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+    --grid-line: rgb(255 255 255 / 0.06);
   }
+}
+
+/* 方格纸背景：横竖两组 1px 细线，每 32px 重复一次 */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 body {

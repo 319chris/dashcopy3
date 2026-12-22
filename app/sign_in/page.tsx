@@ -35,16 +35,28 @@ export default function SignInPage(){
 		}
 	}
 	return (
-		<main className="flex flex-1 items-center justify-center px-4 py-12">
-			<div className="w-full max-w-sm rounded-lg border border-neutral-200 p-8 dark:border-neutral-800">
-				<h1 className="text-xl font-medium tracking-tight">Sign in</h1>
-				<p className="mt-1 text-sm text-neutral-500">Welcome back.</p>
+		<main className="bg-grid flex flex-1 items-center justify-center px-4 py-12">
+			<div className="relative w-full max-w-sm bg-background p-8">
+				{/* 四个角的 L 形角标 */}
+				<span aria-hidden className="absolute left-0 top-0 h-3 w-3 border-l border-t border-foreground" />
+				<span aria-hidden className="absolute right-0 top-0 h-3 w-3 border-r border-t border-foreground" />
+				<span aria-hidden className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-foreground" />
+				<span aria-hidden className="absolute bottom-0 right-0 h-3 w-3 border-b border-r border-foreground" />
 
-				<form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
-					<label className="flex flex-col gap-1.5 text-xs uppercase tracking-wider text-neutral-500">
-						Email
+				<div className="flex items-baseline justify-between">
+					<h1 className="font-mono text-sm uppercase tracking-[0.2em]">Sign in</h1>
+					<span className="font-mono text-xs text-neutral-400">01 / 02</span>
+				</div>
+				<div className="-mx-8 mt-4 border-t border-neutral-200 dark:border-neutral-800" />
+				<p className="mt-4 text-sm text-neutral-500">Welcome back.</p>
+
+				<form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
+					<label className="flex flex-col gap-2">
+						<span className="flex gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-500">
+							<span className="text-neutral-400">01</span>Email
+						</span>
 						<input
-							className="border-0 border-b border-neutral-300 bg-transparent py-2 text-sm normal-case tracking-normal text-foreground outline-none transition-colors focus:border-foreground disabled:opacity-50 dark:border-neutral-700"
+							className="border-0 border-b border-neutral-300 bg-transparent py-2 text-sm text-foreground outline-none transition-[border-color,box-shadow] focus:border-foreground focus:shadow-[0_1px_0_0_var(--foreground)] disabled:opacity-50 dark:border-neutral-700"
 							type="email"
 							autoComplete="email"
 							value={email}
@@ -54,10 +66,12 @@ export default function SignInPage(){
 						/>
 					</label>
 
-					<label className="flex flex-col gap-1.5 text-xs uppercase tracking-wider text-neutral-500">
-						Password
+					<label className="flex flex-col gap-2">
+						<span className="flex gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-500">
+							<span className="text-neutral-400">02</span>Password
+						</span>
 						<input
-							className="border-0 border-b border-neutral-300 bg-transparent py-2 text-sm normal-case tracking-normal text-foreground outline-none transition-colors focus:border-foreground disabled:opacity-50 dark:border-neutral-700"
+							className="border-0 border-b border-neutral-300 bg-transparent py-2 text-sm text-foreground outline-none transition-[border-color,box-shadow] focus:border-foreground focus:shadow-[0_1px_0_0_var(--foreground)] disabled:opacity-50 dark:border-neutral-700"
 							type="password"
 							autoComplete="current-password"
 							value={password}
@@ -68,7 +82,7 @@ export default function SignInPage(){
 					</label>
 
 					{errorMessage ? (
-						<p className="border-l-2 border-red-500 pl-3 text-sm text-red-600" role="alert">
+						<p className="border-l border-red-500 pl-3 text-sm text-red-600" role="alert">
 							{errorMessage}
 						</p>
 					) : null}
@@ -76,18 +90,22 @@ export default function SignInPage(){
 					<button
 						type="submit"
 						disabled={submitting}
-						className="mt-2 rounded-md border border-foreground py-2.5 text-sm font-medium transition-colors hover:bg-foreground hover:text-background disabled:cursor-not-allowed disabled:opacity-50"
+						className="group mt-2 flex items-center justify-between border border-foreground px-4 py-3 text-sm font-medium transition-colors hover:bg-foreground hover:text-background disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-foreground"
 					>
-						{submitting ? "Signing in..." : "Sign in"}
+						<span>{submitting ? "Signing in..." : "Sign in"}</span>
+						<span aria-hidden className="font-mono transition-transform group-hover:translate-x-0.5">→</span>
 					</button>
 				</form>
 
-				<p className="mt-6 text-center text-sm text-neutral-500">
-					Need an account?{" "}
-					<Link href="/sign_up" className="text-foreground underline underline-offset-4 hover:no-underline">
-						Create account
+				<div className="-mx-8 mt-8 flex items-center justify-between border-t border-neutral-200 px-8 pt-5 text-sm dark:border-neutral-800">
+					<span className="text-neutral-500">No account?</span>
+					<Link
+						href="/sign_up"
+						className="font-mono text-xs uppercase tracking-[0.15em] underline-offset-4 hover:underline"
+					>
+						Create one →
 					</Link>
-				</p>
+				</div>
 			</div>
 		</main>
 	);
