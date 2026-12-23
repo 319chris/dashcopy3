@@ -39,7 +39,7 @@ npm run build
 
 ### `npm run typecheck`
 
-通过 `tsc --noEmit` 单独验证 TypeScript 类型。虽然 Next.js build 也会检查类型，但单独的类型检查能更早、更明确地告诉我们类型契约是否被破坏。
+通过 `next typegen && tsc --noEmit` 验证 TypeScript 类型。`next typegen` 先生成 Next.js 的路由和布局全局类型（例如 `LayoutProps`），再由 `tsc` 检查项目类型。这样在 GitHub 的全新 checkout 中也不会依赖本地残留的 `.next` 生成物。
 
 ### `npm run build`
 
@@ -83,6 +83,18 @@ CI 使用占位的公开 Supabase URL 和 publishable key，只为了让 Next.js
 第一阶段 CI 已经全绿。Next.js 已从 16.4.3 升级到 16.5.3，之前阻断 production build 的安全检查已经解除。
 
 生产依赖 audit 当前为 0 个漏洞。开发依赖仍有 npm audit 报告，需要在后续安全维护阶段单独处理，不让它掩盖第一阶段的构建和代码质量结果。
+
+### 远端 CI 修复记录
+
+安全升级后的第一次 GitHub Actions 运行在 `typecheck` 步骤失败，错误是 `Cannot find name 'LayoutProps'`。原因是 GitHub 使用全新 checkout，没有本地 `.next` 生成物，而 Next.js 的 `LayoutProps` 属于需要先生成的全局类型。
+
+已将 `typecheck` 脚本改为：
+
+```bash
+next typegen && tsc --noEmit
+```
+
+这样 CI 会先生成 Next.js 类型，再执行 TypeScript 检查，不依赖开发机残留文件。
 
 ## 后续阶段
 
