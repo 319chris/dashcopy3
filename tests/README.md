@@ -1,0 +1,94 @@
+# 测试与 CI 记录
+
+这个目录用于记录项目的测试策略、CI 检查和每个阶段的验证结果。
+
+## 当前阶段：第一阶段基础质量门禁
+
+第一阶段只做三项检查：
+
+```text
+npm ci
+  ↓
+npm run lint
+  ↓
+npm run typecheck
+  ↓
+npm run build
+```
+
+对应的 GitHub Actions 配置是：
+
+```text
+.github/workflows/ci.yml
+```
+
+它会在以下场景运行：
+
+- Pull Request
+- push 到 `main`
+
+## 为什么第一阶段先做这些
+
+### `npm ci`
+
+使用 `package-lock.json` 精确安装依赖，确保本地和 CI 使用同一组依赖版本。CI 不应该因为重新解析依赖范围而产生不可预测的结果。
+
+### `npm run lint`
+
+检查 ESLint 规则和明显的代码问题。它不需要启动浏览器或数据库，执行速度快、结果稳定，适合作为最早的合并门禁。
+
+### `npm run typecheck`
+
+通过 `tsc --noEmit` 单独验证 TypeScript 类型。虽然 Next.js build 也会检查类型，但单独的类型检查能更早、更明确地告诉我们类型契约是否被破坏。
+
+### `npm run build`
+
+验证 Next.js 是否能够完成生产构建，包括 App Router、Server Component、Route Handler、Proxy、TypeScript 和 CSS 等集成部分。它回答的是“这份代码是否具备被部署的基本条件”。
+
+## 为什么第一阶段暂时不加入 Playwright
+
+当前项目的业务页面还很少，主要逻辑是 Supabase 认证和路由保护。Playwright 需要浏览器、认证环境和更复杂的测试数据准备，维护成本高于当前收益。
+
+等登录、注册、公司 onboarding 等跨页面流程稳定后，再考虑增加少量核心 smoke test，而不是现在就把 Playwright 作为第一阶段门禁。
+
+## 为什么第一阶段暂时不加入数据库测试
+
+数据库 RLS 对这个多租户项目非常重要，但完整测试需要准备多个用户、公司和成员关系。它应该在公司数据真正接入 Dashboard、开始实现写入流程时加入，重点验证不同租户之间的数据隔离。
+
+## CI 环境变量策略
+
+CI 使用占位的公开 Supabase URL 和 publishable key，只为了让 Next.js 完成构建。
+
+不要把以下内容放进 CI 文件或前端代码：
+
+- Supabase service-role key
+- 数据库密码
+- 生产环境私密凭据
+
+项目本地的 `.env.local` 继续保持未提交状态。
+
+## 第一阶段执行记录
+
+执行日期：2026-12-23
+
+| 检查 | 结果 | 说明 |
+| --- | --- | --- |
+| `npm ci` | 通过 | 依赖安装成功；npm 同时报告 18 个依赖漏洞，暂未作为第一阶段的阻断条件 |
+| `npm run lint` | 通过 | ESLint 检查通过 |
+| `npm run typecheck` | 通过 | `tsc --noEmit` 检查通过 |
+| `npm run build` | 阻断 | 编译、TypeScript 检查和路由生成均通过，但 Next.js 16.4.3 最终因已知安全漏洞中止构建 |
+
+### 第一阶段当前状态
+
+CI 配置已经完成，但当前还不是全绿状态。真正的阻断项是 Next.js 版本安全检查，而不是业务代码编译错误。
+
+在升级 Next.js 之前，不应该通过关闭安全检查、跳过 build 或把失败步骤改成允许失败来伪造绿色 CI。生产构建必须保持为硬门禁。
+
+## 后续阶段
+
+第一阶段通过后，再按实际业务风险逐步增加：
+
+1. 纯业务函数出现后，增加单元测试。
+2. 公司和成员数据接入后，增加 Supabase migration / RLS 测试。
+3. 关键跨页面流程稳定后，增加少量 Playwright smoke test。
+4. 准备上线时，再增加 secret scanning、依赖漏洞检查和 staging 验证。
