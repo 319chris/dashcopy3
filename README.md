@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# dashcopy3
 
-## Getting Started
+Next.js application with Supabase authentication and a multi-tenant data foundation.
 
-First, run the development server:
+[English](README.md) · [简体中文](README.zh-CN.md)
+
+## Current status
+
+Implemented:
+
+- Email/password sign-up and sign-in
+- Supabase email callback and PKCE session exchange
+- Server-side session handling and protected routes
+- Initial Dashboard route with authenticated user display
+- Tenant tables for companies, members, and onboarding
+- Row Level Security policies for tenant reads
+- GitHub Actions CI for dependency installation, linting, type checking, and production builds
+
+The business Dashboard, company onboarding, member management, and product configuration are not implemented yet.
+
+## Stack
+
+- Next.js 16.5.3
+- React 19
+- TypeScript
+- Supabase Auth and PostgreSQL
+- Tailwind CSS
+- GitHub Actions
+
+## Local development
+
+Install dependencies:
+
+```bash
+npm ci
+```
+
+Create `.env.local` with the public Supabase values for your environment:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
+```
+
+Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Quality checks
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Run the same checks used by CI:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
 
-## Learn More
+`typecheck` runs `next typegen` before TypeScript so a clean checkout has the generated Next.js route and layout types it needs.
 
-To learn more about Next.js, take a look at the following resources:
+## Project structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+app/                         Next.js routes and pages
+app/auth/callback/           Supabase email callback
+lib/supabase/                Browser, server, and Proxy clients
+supabase/migrations/         Database schema and RLS policies
+tests/                       CI and test documentation
+.github/workflows/           GitHub Actions workflows
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Documentation
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Test and CI notes](tests/README.md)
+- [测试与 CI 说明（中文）](tests/README.zh-CN.md)
+- [中文项目说明](README.zh-CN.md)
